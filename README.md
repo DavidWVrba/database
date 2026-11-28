@@ -16,7 +16,7 @@ Designed and implemented a database to track air travel related information in P
 [Code Repository](https://github.com/DavidWVrba/database)
 
 ## **Relation Scheme**
-[Back to top](#database)
+[Back to top](#database-design-term-project)
 
 ![Relation_Scheme FINAL](https://user-images.githubusercontent.com/38776199/143190147-9ab7dc03-d41c-434e-ba27-3aabbe571d8f.jpeg)
 
@@ -28,17 +28,20 @@ Designed and implemented a database to track air travel related information in P
 ## **How to Use it**
 [Back to top](#database-design-term-project)
 
-- Clone the repository to your local machine and change to the directory.
-  - $ `git clone https://github.com/thedtripp/Database-Design-Term-Project.git`
-  - $ `cd ./Database-Design-Term-Project`
-- Create your database.
-- Run the SQL files in the following order.
-  - Data definition language (DDL):
-  - $ `./create_table.sql`
-  - Data manipulation language (DML):
-  - $ `./final_dml.sql`
-  - Test queries:
-  - $ `./queries.sql`
+Use a running PostgreSQL server and a role that can create a database. Run these commands from your terminal.
+
+```sh
+git clone https://github.com/DavidWVrba/database.git
+cd database
+createdb air_travel_demo
+psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f create_table.sql
+psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f final_dml.sql
+psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f queries.sql
+```
+
+The scripts create the schema, load sample data, and run example queries in that order.
+
+The previous setup instructions referenced [the Database Design Term Project repository](https://github.com/thedtripp/Database-Design-Term-Project).
 
 ## **Enterprise Details**
 [Back to top](#database-design-term-project)
