@@ -185,8 +185,6 @@ create table FlightInstance
 (
 	flightInstanceID INTEGER not null,
 	flightNo INTEGER not null
-		constraint FLIGHTINSTANCE_FLIGHTNO_UINDEX
-			unique
 		constraint FLIGHTINSTANCE_FLIGHT_SCHEDULE_FLIGHTNO_FK
 			references FlightSchedule,
 	tailNumber varchar(10) not null
@@ -252,8 +250,8 @@ create table IncidentReport
     flightInstanceID INTEGER not null
         constraint INCIDENTREPORT_FLIGHT_INSTANCE_FLIGHTINSTANCEID_FK
             references FlightInstance,
-    reporterFAANo INTEGER not null,
-    reportedFAANo INTEGER not null,
+    reporterFAANo INTEGER not null references CrewMember,
+    reportedFAANo INTEGER not null references CrewMember,
     IncidentType INTEGER not null,
     reportTime TIME not null,
     DESCRIPTION VARCHAR(255)
@@ -297,8 +295,8 @@ create table PersonnelReport
             references IncidentReport,
     SENTIMENT VARCHAR(255) not null,
         reportedFAANo INTEGER
-                constraint PERSONNELREPORT_INCIDENT_REPORT_REPORTERFAANO_FK
-                        references IncidentReport,
+                constraint PERSONNELREPORT_CREWMEMBER_FAANUM_FK
+                        references CrewMember,
     constraint PERSONNELREPORT_PK
         primary key (incidentID,sentiment)
 );
@@ -306,11 +304,27 @@ create table PersonnelReport
 create unique index STATUS_STATUSNAME_UINDEX
 	on Status (statusName);
 
+CREATE VIEW airportTrafficLastWeek AS
+WITH recent_flights AS (
+    SELECT schedule.origin, schedule.destination
+    FROM FlightInstance AS instance
+    JOIN FlightSchedule AS schedule ON schedule.flightNo = instance.flightNo
+    WHERE instance.departureDate BETWEEN CURRENT_DATE - 7 AND CURRENT_DATE - 1
+      AND instance.status = 'Arrived'
+), movements AS (
+    SELECT origin AS airport_code, 1 AS departures, 0 AS arrivals FROM recent_flights
+    UNION ALL
+    SELECT destination, 0, 1 FROM recent_flights
+)
+SELECT airport.airportAbbv AS airport_code, airport.airportName AS airport_name,
+       SUM(movements.departures) AS departures, SUM(movements.arrivals) AS arrivals,
+       COUNT(*) AS total_movements
+FROM movements
+JOIN Airport AS airport ON airport.airportAbbv = movements.airport_code
+GROUP BY airport.airportAbbv, airport.airportName;
+
 CREATE VIEW busiestAirport AS
-SELECT busyarrive.airportname, SUM(busyarrive.arriving + busydept.departing) AS totalDeptArrive FROM
-    (select airportname, COUNT(flightNo) AS arriving from flightschedule fs INNER JOIN airport a ON fs.DESTINATION = a.AIRPORTABBV INNER JOIN flightinstance fi USING (flightNo) WHERE departureDate BETWEEN CAST (({fn TIMESTAMPADD( SQL_TSI_DAY, -7, CURRENT_TIMESTAMP)}) AS DATE) AND DATE(CURRENT_TIMESTAMP) group by airportname) busyarrive 
-    INNER JOIN 
-    (select airportname, COUNT(flightNo) AS departing from flightschedule fs INNER JOIN airport a ON fs.ORIGIN = a.AIRPORTABBV INNER JOIN flightinstance fi USING (flightNo) WHERE departureDate BETWEEN CAST (({fn TIMESTAMPADD( SQL_TSI_DAY, -7, CURRENT_TIMESTAMP)}) AS DATE) AND DATE(CURRENT_TIMESTAMP) group by airportname) busydept 
-    ON busyarrive.airportname = busydept.airportname
-    GROUP BY busyarrive.airportname
-    ORDER BY totalDeptArrive DESC FETCH FIRST ROW ONLY;
+SELECT *
+FROM airportTrafficLastWeek
+ORDER BY total_movements DESC, airport_code
+FETCH FIRST ROW ONLY;

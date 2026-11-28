@@ -9,6 +9,7 @@ Project by David Vrba.
 * [Relation Scheme](#relation-scheme)
 * [UML Diagram](#uml-diagram)
 * [How to Use it](#how-to-use-it)
+* [Example Results](#example-results)
 * [Enterprise Details](#enterprise-details)
 
 ## **Project Description**
@@ -36,12 +37,21 @@ Use a running PostgreSQL server and a role that can create a database. Run these
 git clone https://github.com/DavidWVrba/database.git
 cd database
 createdb air_travel_demo
-psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f create_table.sql
-psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f final_dml.sql
+psql -X -v ON_ERROR_STOP=1 --single-transaction -d air_travel_demo -f create_table.sql -f final_dml.sql
 psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f queries.sql
 ```
 
 The scripts create the schema, load sample data, and run example queries in that order.
+
+## Example Results
+
+| Query | Sample result |
+| --- | --- |
+| Find a one-stop itinerary | LHR/EGLL to PHX via LGA, with a 1 hour 30 minute layover |
+| Rank airports by traffic over the previous seven days | MSP had 6 departures and 7 arrivals, for 13 movements |
+| Find incident reports for flight instance 90722 | Report 1 was filed at 13:11 on a flight from CDG/LFPG to PHL |
+
+These examples use the bundled sample data. Seed dates are relative to the load date, and the traffic report counts flights marked Arrived by their recorded departure date. The connection query assumes a common clock for all scheduled times and treats overnight arrivals as next-day arrivals. It models schedule connections without airport time zones.
 
 ## **Enterprise Details**
 [Back to top](#database-design-term-project)
