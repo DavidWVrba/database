@@ -1,4 +1,6 @@
 # **Database Design Term Project**
+
+Project by David Vrba.
 ![airplane banner](https://user-images.githubusercontent.com/38776199/143205355-c1e87920-6b7f-4278-a165-7cb9616b3cdc.jpg)
 
 
@@ -40,8 +42,6 @@ psql -X -v ON_ERROR_STOP=1 -d air_travel_demo -f queries.sql
 ```
 
 The scripts create the schema, load sample data, and run example queries in that order.
-
-The previous setup instructions referenced [the Database Design Term Project repository](https://github.com/thedtripp/Database-Design-Term-Project).
 
 ## **Enterprise Details**
 [Back to top](#database-design-term-project)
